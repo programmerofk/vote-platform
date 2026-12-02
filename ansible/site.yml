@@ -1,0 +1,18 @@
+- name: Setup App
+  hosts: app
+  become: yes
+  tasks:
+    - name: Install Docker
+      apt: {name: [docker.io, docker-compose-v2, rsync], state: present, update_cache: yes}
+    - name: Start Docker
+      systemd: {name: docker, state: started, enabled: yes}
+    - name: Start App
+      command: docker compose up -d
+      args: {chdir: /opt/vote}
+      changed_when: false
+- name: Setup Backup
+  hosts: backup
+  become: yes
+  tasks:
+    - name: Install rsync
+      apt: {name: rsync, state: present}
